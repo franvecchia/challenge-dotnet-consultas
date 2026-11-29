@@ -27,6 +27,7 @@
         <button class="btn-danger" @click="cancelar">Cancelar consulta</button>
         <button @click="marcarInasistencia">Marcar inasistencia</button>
       </div>
+      <p v-if="error" class="error" role="alert">{{ error }}</p>
     </div>
     <p v-else>Cargando...</p>
   </div>
@@ -41,6 +42,7 @@ export default {
     return {
       consulta: null,
       nuevoEstado: 'Pendiente',
+      error: '',
       estados: ['Pendiente', 'Confirmado', 'Cancelado', 'Atendido', 'Inasistencia']
     }
   },
@@ -57,28 +59,27 @@ export default {
     formatFecha(fecha) {
       return new Date(fecha).toLocaleString('es-AR')
     },
-    async cambiarEstado() {
+    cambiarEstado() {
+      return this.ejecutarCambio(id => consultasApi.actualizarEstado(id, { estado: this.nuevoEstado }))
+    },
+    registrarAtencion() {
+      return this.ejecutarCambio(consultasApi.registrarAtencion)
+    },
+    cancelar() {
+      return this.ejecutarCambio(consultasApi.cancelar)
+    },
+    marcarInasistencia() {
+      return this.ejecutarCambio(consultasApi.marcarInasistencia)
+    },
+    async ejecutarCambio(accion) {
+      this.error = ''
       try {
-        const res = await consultasApi.actualizarEstado(this.consulta.id, { estado: this.nuevoEstado })
-        this.consulta = res.data
-      } catch {
-        alert('Error al procesar la solicitud')
+        const { data } = await accion(this.consulta.id)
+        this.consulta.estado = data.estado
+        this.nuevoEstado = data.estado
+      } catch (error) {
+        this.error = error.response?.data?.mensaje ?? 'Error al procesar la solicitud.'
       }
-    },
-    async registrarAtencion() {
-      try {
-        const res = await consultasApi.registrarAtencion(this.consulta.id)
-        this.consulta = res.data
-        this.nuevoEstado = this.consulta.estado
-      } catch {
-        alert('Error al procesar la solicitud')
-      }
-    },
-    async cancelar() {
-      await consultasApi.cancelar(this.consulta.id)
-    },
-    async marcarInasistencia() {
-      await consultasApi.marcarInasistencia(this.consulta.id)
     }
   }
 }
@@ -96,5 +97,8 @@ export default {
   font-weight: 600;
   color: #666;
   flex-shrink: 0;
+}
+.error {
+  color: #b91c1c;
 }
 </style>
