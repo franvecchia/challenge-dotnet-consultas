@@ -28,7 +28,7 @@ La base de datos SQLite (`consultas.db`) se crea automáticamente en la primera 
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -43,3 +43,20 @@ El cliente levanta en **http://localhost:5173**.
 ├── backend/     # API REST (.NET 8 · EF Core · SQLite)
 └── frontend/    # SPA (Vue 3 · Vite)
 ```
+
+## Cupo de nutrición
+
+Por afiliado, se permite una consulta presencial de nutrición por mes y seis por año calendario. El cupo se calcula según la fecha de la consulta. Las consultas canceladas liberan el cupo. Las pendientes, confirmadas, atendidas y las inasistencias lo ocupan.
+
+Si se supera un límite, la API devuelve HTTP `409` con `codigo` y `mensaje`. El formulario y el detalle de la consulta muestran el motivo del rechazo.
+
+## Pruebas de integración
+
+Desde la raíz del repositorio:
+
+```bash
+dotnet build backend/ConsultasPlan.sln
+node --test tests/consultas.test.mjs
+```
+
+Las pruebas levantan la API en un puerto local y usan una base SQLite temporal.
